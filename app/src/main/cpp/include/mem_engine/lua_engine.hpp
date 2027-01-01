@@ -17,7 +17,7 @@ namespace mem_engine {
  */
 struct LuaRuntimeProps {
     std::string androidSdkInt = "34";
-    std::string packageName   = "com.littlecodesauce.ggnext";
+    std::string packageName   = "com.ggnext.plugins";
     std::string version       = "101.1";
     int32_t     versionInt    = 10101;
     int32_t     build         = 16142;

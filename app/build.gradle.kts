@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.littlecodesauce.ggnext"
+    namespace = "com.ggnext.plugins"
     compileSdk = 35
     val ndkProp = (project.findProperty("ndkVersion") as String?)?.trim().orEmpty()
     if (ndkProp.isNotEmpty()) {
@@ -15,11 +15,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.littlecodesauce.ggnext"
+        applicationId = "com.ggnext.plugins"
         minSdk = 24
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.10.0"
+        versionCode = 13
+        versionName = "1.0.0"
         vectorDrawables.useSupportLibrary = true
 
         val abiProp = (project.findProperty("abiFilters") as String?)?.trim().orEmpty()

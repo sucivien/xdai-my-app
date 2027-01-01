@@ -12,13 +12,13 @@
 
 # ---------- 入口组件（AndroidManifest 里注册的类） ----------
 # R8 会依据 Manifest 自动保留，这里显式声明以防 Manifest 解析异常
--keep class com.littlecodesauce.ggnext.MainActivity { <init>(...); }
--keep class com.littlecodesauce.ggnext.service.FloatingIconService { <init>(...); }
+-keep class com.ggnext.plugins.MainActivity { <init>(...); }
+-keep class com.ggnext.plugins.service.FloatingIconService { <init>(...); }
 
 # ---------- JNI 桥接与 Native 方法 ----------
--keep class com.littlecodesauce.ggnext.engine.NativeMemBridge { *; }
--keep class com.littlecodesauce.ggnext.lua.LuaScriptEngine$JniBridgeCallback { *; }
--keep class com.littlecodesauce.ggnext.plugin.PluginManager$PluginCallback { *; }
+-keep class com.ggnext.plugins.engine.NativeMemBridge { *; }
+-keep class com.ggnext.plugins.lua.LuaScriptEngine$JniBridgeCallback { *; }
+-keep class com.ggnext.plugins.plugin.PluginManager$PluginCallback { *; }
 -keepclasseswithmembernames class * {
     native <methods>;
 }

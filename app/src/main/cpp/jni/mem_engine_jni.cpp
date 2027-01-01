@@ -166,11 +166,11 @@ constexpr uint32_t kGGNextRegionOrder[15] = {
 extern "C" {
 
 // ============================================================================
-// GGNext Native JNI Bridge (com.littlecodesauce.ggnext.engine.NativeMemBridge)
+// GGNext Native JNI Bridge (com.ggnext.plugins.engine.NativeMemBridge)
 // ============================================================================
 
 JNIEXPORT jlong JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeCreate(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeCreate(
     JNIEnv* env,
     jclass /*clazz*/,
     jint workerThreads,
@@ -187,7 +187,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeCreate(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeDestroy(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeDestroy(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle
@@ -200,7 +200,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeDestroy(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAttach(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeAttach(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -219,7 +219,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAttach(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeIsProcessAlive(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeIsProcessAlive(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle
@@ -234,7 +234,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeIsProcessAlive(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSetRegionMask(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSetRegionMask(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -250,7 +250,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSetRegionMask(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSetAddressFilter(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSetAddressFilter(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -271,7 +271,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSetAddressFilter(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeCancelScan(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeCancelScan(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle
@@ -283,7 +283,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeCancelScan(
 }
 
 JNIEXPORT jlongArray JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeGetRegionTotals(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeGetRegionTotals(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -324,7 +324,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeGetRegionTotals(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeGetRegionCodeAt(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeGetRegionCodeAt(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -342,7 +342,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeGetRegionCodeAt(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeClassifyPointer(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeClassifyPointer(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -360,7 +360,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeClassifyPointer(
 }
 
 JNIEXPORT jbyteArray JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeReadBlock(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeReadBlock(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -383,7 +383,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeReadBlock(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeWriteBlock(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeWriteBlock(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -404,7 +404,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeWriteBlock(
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeCopyMemory(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeCopyMemory(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -443,7 +443,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeCopyMemory(
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeDumpMemory(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeDumpMemory(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -486,7 +486,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeDumpMemory(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchExact(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSearchExact(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -512,7 +512,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchExact(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineExact(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeRefineExact(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -536,7 +536,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineExact(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchNotEqual(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSearchNotEqual(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -562,7 +562,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchNotEqual(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineNotEqual(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeRefineNotEqual(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -586,7 +586,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineNotEqual(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchRange(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSearchRange(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -619,7 +619,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchRange(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineRange(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeRefineRange(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -650,7 +650,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineRange(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchPointers(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSearchPointers(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -676,7 +676,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchPointers(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefinePointers(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeRefinePointers(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -700,7 +700,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefinePointers(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchGroup(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSearchGroup(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -759,7 +759,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchGroup(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineGroup(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeRefineGroup(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -818,7 +818,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineGroup(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchPattern(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSearchPattern(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -853,7 +853,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchPattern(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchEncoded(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSearchEncoded(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -881,7 +881,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSearchEncoded(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineEncoded(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeRefineEncoded(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -907,7 +907,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineEncoded(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeStartUnknownSnapshot(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeStartUnknownSnapshot(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -925,7 +925,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeStartUnknownSnapsho
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineFuzzy(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeRefineFuzzy(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -952,7 +952,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRefineFuzzy(
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeGetCandidateCount(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeGetCandidateCount(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle
@@ -964,7 +964,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeGetCandidateCount(
 }
 
 JNIEXPORT jlongArray JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeGetCandidatesPacked(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeGetCandidatesPacked(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -1000,7 +1000,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeGetCandidatesPacked
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRemoveCandidates(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeRemoveCandidates(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -1020,7 +1020,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeRemoveCandidates(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeClearSession(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeClearSession(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle
@@ -1032,7 +1032,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeClearSession(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLockAddress(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLockAddress(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -1052,7 +1052,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLockAddress(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLockAddressConfigured(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLockAddressConfigured(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -1084,7 +1084,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLockAddressConfigur
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSetFreezePaused(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSetFreezePaused(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -1097,7 +1097,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSetFreezePaused(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSetFreezeIntervalMs(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeSetFreezeIntervalMs(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -1110,7 +1110,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeSetFreezeIntervalMs
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeUnlockAddress(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeUnlockAddress(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -1123,7 +1123,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeUnlockAddress(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeUnlockAll(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeUnlockAll(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle
@@ -1139,7 +1139,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeUnlockAll(
 // ============================================================================
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpAdd(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeBpAdd(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -1165,7 +1165,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpAdd(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpRemove(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeBpRemove(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -1177,7 +1177,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpRemove(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpSetPaused(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeBpSetPaused(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -1193,7 +1193,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpSetPaused(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpClearHits(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeBpClearHits(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -1206,7 +1206,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpClearHits(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpStopAll(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeBpStopAll(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle
@@ -1217,7 +1217,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpStopAll(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpSnapshotJson(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeBpSnapshotJson(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle
@@ -1229,7 +1229,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpSnapshotJson(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpTraceJson(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeBpTraceJson(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -1248,7 +1248,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpTraceJson(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpClearTrace(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeBpClearTrace(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong handle,
@@ -1260,7 +1260,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpClearTrace(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpSetReg(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeBpSetReg(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -1298,7 +1298,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeBpSetReg(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAllocTargetPage(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeAllocTargetPage(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -1335,7 +1335,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAllocTargetPage(
 // ============================================================================
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLoadAsmEngine(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLoadAsmEngine(
     JNIEnv* env,
     jclass /*clazz*/,
     jstring libDirJstr
@@ -1355,7 +1355,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLoadAsmEngine(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeGetAsmEngineFlags(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeGetAsmEngineFlags(
     JNIEnv* /*env*/,
     jclass /*clazz*/
 ) {
@@ -1366,7 +1366,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeGetAsmEngineFlags(
 }
 
 JNIEXPORT jbyteArray JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAssemble(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeAssemble(
     JNIEnv* env,
     jclass /*clazz*/,
     jint arch,
@@ -1392,7 +1392,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAssemble(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAssembleWithError(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeAssembleWithError(
     JNIEnv* env,
     jclass /*clazz*/,
     jint arch,
@@ -1424,7 +1424,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAssembleWithError(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeDisassembleOne(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeDisassembleOne(
     JNIEnv* env,
     jclass /*clazz*/,
     jint arch,
@@ -1447,7 +1447,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeDisassembleOne(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeDisassembleBlock(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeDisassembleBlock(
     JNIEnv* env,
     jclass /*clazz*/,
     jint arch,
@@ -1483,7 +1483,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeDisassembleBlock(
 // ============================================================================
 
 JNIEXPORT jboolean JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAgentSetSpeed(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeAgentSetSpeed(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jfloat rate
@@ -1495,7 +1495,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAgentSetSpeed(
 }
 
 JNIEXPORT jfloat JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAgentGetSpeed(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeAgentGetSpeed(
     JNIEnv* /*env*/,
     jclass /*clazz*/
 ) {
@@ -1504,7 +1504,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAgentGetSpeed(
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAgentAllocPage(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeAgentAllocPage(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong hintAddr,
@@ -1521,7 +1521,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeAgentAllocPage(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeVerifyXdlAndHook(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeVerifyXdlAndHook(
     JNIEnv* /*env*/,
     jclass /*clazz*/
 ) {
@@ -1533,7 +1533,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeVerifyXdlAndHook(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeHookCommand(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeHookCommand(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -1568,7 +1568,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeHookCommand(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeElfExportsJson(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeElfExportsJson(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -1599,7 +1599,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeElfExportsJson(
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeFindSymbol(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeFindSymbol(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong handle,
@@ -1946,7 +1946,7 @@ struct NativeLuaSession {
 extern "C" {
 
 JNIEXPORT jlong JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaCreate(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaCreate(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong engineHandle,
@@ -1999,7 +1999,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaCreate(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaDestroy(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaDestroy(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong luaHandle
@@ -2015,7 +2015,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaDestroy(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaRunFile(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaRunFile(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong luaHandle,
@@ -2035,7 +2035,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaRunFile(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaRunString(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaRunString(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong luaHandle,
@@ -2073,7 +2073,7 @@ static std::string jstringToStd(JNIEnv* env, jstring s) {
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaOpenPersistent(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaOpenPersistent(
     JNIEnv* env, jclass /*clazz*/, jlong luaHandle, jstring scriptPath, jstring prelude) {
     auto* ctx = reinterpret_cast<NativeLuaSession*>(luaHandle);
     if (!ctx || !ctx->lua) {
@@ -2086,7 +2086,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaOpenPersistent(
 
 // Returns UTF-8 bytes: Lua error messages may not be valid modified UTF-8.
 JNIEXPORT jbyteArray JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaPluginDispatch(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaPluginDispatch(
     JNIEnv* env, jclass /*clazz*/, jlong luaHandle, jstring kind, jstring name, jstring payload) {
     auto* ctx = reinterpret_cast<NativeLuaSession*>(luaHandle);
     std::string err = "Invalid Lua handle";
@@ -2101,7 +2101,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaPluginDispatch(
 }
 
 JNIEXPORT void JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaCancel(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaCancel(
     JNIEnv* /*env*/,
     jclass /*clazz*/,
     jlong luaHandle
@@ -2113,7 +2113,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaCancel(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaLoadNativePlugin(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaLoadNativePlugin(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong luaHandle,
@@ -2140,7 +2140,7 @@ Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaLoadNativePlugin
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_littlecodesauce_ggnext_engine_NativeMemBridge_nativeLuaRegisterPreload(
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaRegisterPreload(
     JNIEnv* env,
     jclass /*clazz*/,
     jlong luaHandle,
