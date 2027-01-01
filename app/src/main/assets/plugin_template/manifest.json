@@ -1,0 +1,12 @@
+{
+  "id": "com.example.myplugin",
+  "name": "我的第一个插件",
+  "version": "1.0.0",
+  "author": "Developer",
+  "description": "GGNext 标准插件模板（Lua 5.5.1 + Compose UI + 动态 API + MCP）。",
+  "entry": "main.lua",
+  "minHostApi": 4,
+  "icon": "extension",
+  "autoStart": false,
+  "permissions": ["memory", "ui", "events", "mcp"]
+}
