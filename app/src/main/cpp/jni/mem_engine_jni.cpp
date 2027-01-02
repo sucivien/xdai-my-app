@@ -120,6 +120,14 @@ struct JNIEnv {
 
 namespace {
 
+static std::string jstringToStd(JNIEnv* env, jstring s) {
+    if (!s) return "";
+    const char* p = env->GetStringUTFChars(s, nullptr);
+    std::string out = p ? p : "";
+    if (p) env->ReleaseStringUTFChars(s, p);
+    return out;
+}
+
 struct NativeEngineSession {
     std::mutex                                mtx;
     mem_engine::ProcIO                        io;
@@ -2313,14 +2321,6 @@ Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaLoadAppModule(
     if (p) env->ReleaseStringUTFChars(soPath, p);
     std::string err = ctx->lua->loadAppNativeModule(mName, sPath);
     return env->NewStringUTF(err.c_str());
-}
-
-static std::string jstringToStd(JNIEnv* env, jstring s) {
-    if (!s) return "";
-    const char* p = env->GetStringUTFChars(s, nullptr);
-    std::string out = p ? p : "";
-    if (p) env->ReleaseStringUTFChars(s, p);
-    return out;
 }
 
 JNIEXPORT jstring JNICALL
