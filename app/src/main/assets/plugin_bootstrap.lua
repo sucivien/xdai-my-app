@@ -226,7 +226,10 @@ for _, name in ipairs({ "registerToolbar", "registerContextMenu", "registerApi",
         return false
     end
 end
-for _, name in ipairs({ "callNative", "callRoot", "frida", "_host", "focusTab", "closeWindow" }) do
+-- Routed to a loaded ABI v4 App-side native module (plugin._callNative is a C function,
+-- not a host bridge round-trip; see LuaEngine::callAppNativeModule).
+plugin.callNative = plugin._callNative
+for _, name in ipairs({ "callRoot", "frida", "_host", "focusTab", "closeWindow" }) do
     plugin[name] = function()
         return nil, "plugin." .. name .. " is not supported by this host yet"
     end
@@ -240,9 +243,15 @@ end
 function __ggp_dispatch(kind, name, json)
     local payload = call("decode", json)[1]
     if kind == "ui" then
-        local slot = slots[name:match("^(.*)#%d+$") or ""]
+        local slotId = name:match("^(.*)#%d+$") or ""
+        local slot = slots[slotId]
         local fn = slot and slot.callbacks[name]
-        if fn then run(fn, payload) end
+        if fn then
+            run(fn, payload)
+            -- GGNext re-renders the owning slot after every interaction, not just on
+            -- an explicit plugin.updateSlot() call (scripts rely on this, see builtin plugins).
+            if slot then render(slotId) end
+        end
     elseif kind == "event" then
         for _, fn in ipairs(events[name] or {}) do run(fn, payload) end
     elseif kind == "unload" then

@@ -7,6 +7,8 @@
 #include "mem_engine/debugger.hpp"
 #include "mem_engine/remote_alloc.hpp"
 #include "mem_engine/plugin_host_api.h"
+#include "mem_engine/ggnext_plugin_sdk.h"
+#include <dlfcn.h>
 #include "mem_engine/lua_engine.hpp"
 #include "xdl.h"
 #include <dlfcn.h>
@@ -1945,6 +1947,240 @@ struct NativeLuaSession {
 
 extern "C" {
 
+
+// ============================================================================
+// Unified ABI v4 native plugin modules (App-side only): dlopen + ggnext_plugin_main.
+// Independent of any Lua VM -- these back plugin.callNative() for "target":"app" modules.
+// ============================================================================
+struct NativeModuleSession {
+    NativeEngineSession* engineSession = nullptr;
+    JavaVM* jvm = nullptr;
+    jobject callbackObj = nullptr;
+    jmethodID onHostCallMid = nullptr;
+    jmethodID onPrintMid = nullptr;
+    void* dlHandle = nullptr;
+    bool noDlclose = false;
+    GGNextHostApi hostApi{};
+    GGNextPluginDescriptor desc{};
+
+    std::string callKotlinHost(const std::string& method, const std::string& argsJson) {
+        if (!jvm || !callbackObj || !onHostCallMid) return "{\"ok\":false,\"error\":\"callback unavailable\"}";
+        ScopedJniAttach guard(jvm);
+        JNIEnv* env = guard.env;
+        if (!env) return "{\"ok\":false,\"error\":\"JNI attach failed\"}";
+        jstring jMethod = env->NewStringUTF(method.c_str());
+        jstring jArgs = env->NewStringUTF(argsJson.c_str());
+        auto jRes = static_cast<jstring>(env->CallObjectMethod(callbackObj, onHostCallMid, jMethod, jArgs));
+        env->DeleteLocalRef(jMethod);
+        env->DeleteLocalRef(jArgs);
+        if (env->ExceptionCheck()) { env->ExceptionClear(); return "{\"ok\":false,\"error\":\"host callback threw\"}"; }
+        if (!jRes) return "{\"ok\":false,\"error\":\"null host response\"}";
+        const char* cRes = env->GetStringUTFChars(jRes, nullptr);
+        std::string out = cRes ? cRes : "";
+        if (cRes) env->ReleaseStringUTFChars(jRes, cRes);
+        env->DeleteLocalRef(jRes);
+        return out;
+    }
+
+    void logLine(const std::string& line) {
+        if (!jvm || !callbackObj || !onPrintMid) return;
+        ScopedJniAttach guard(jvm);
+        JNIEnv* env = guard.env;
+        if (!env) return;
+        jstring jLine = env->NewStringUTF(line.c_str());
+        env->CallVoidMethod(callbackObj, onPrintMid, jLine);
+        if (jLine) env->DeleteLocalRef(jLine);
+        if (env->ExceptionCheck()) env->ExceptionClear();
+    }
+
+    static int32_t apiGetTargetPid(void* ctx) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        return (self && self->engineSession) ? self->engineSession->io.pid() : -1;
+    }
+    static int32_t apiIsTarget64Bit(void* ctx) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        return (self && self->engineSession && self->engineSession->io.targetIs64Bit()) ? 1 : 0;
+    }
+    static int64_t apiReadMemory(void* ctx, uint64_t address, void* outBuf, size_t size) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        if (!self || !self->engineSession || !outBuf || size == 0) return -1;
+        size_t bytesRead = 0;
+        auto rc = self->engineSession->io.readMemory(static_cast<uintptr_t>(address), outBuf, size, &bytesRead);
+        return (rc == mem_engine::EngineErrc::OK) ? static_cast<int64_t>(bytesRead) : -1;
+    }
+    static int32_t apiWriteMemory(void* ctx, uint64_t address, const void* inBuf, size_t size) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        if (!self || !self->engineSession || !inBuf || size == 0) return -1;
+        auto rc = self->engineSession->io.writeMemory(static_cast<uintptr_t>(address), inBuf, size);
+        return (rc == mem_engine::EngineErrc::OK) ? 0 : static_cast<int32_t>(rc);
+    }
+    static void apiLogMessage(void* ctx, int32_t /*level*/, const char* tag, const char* msg) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        if (!self) return;
+        std::string line = "["; line += (tag ? tag : "native"); line += "] "; line += (msg ? msg : "");
+        self->logLine(line);
+    }
+    // emit_lua_event: self-scoped push into THIS plugin's Lua VM (never broadcast).
+    static int32_t apiEmitLuaEvent(void* ctx, const char* channel, const char* payloadJson) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        if (!self) return -1;
+        std::string args = "[\""; args += jsonEscapeSimple(channel ? channel : "");
+        args += "\","; args += (payloadJson && payloadJson[0] != '\0') ? payloadJson : "null"; args += "]";
+        self->callKotlinHost("native.emitSelf", args);
+        return 0;
+    }
+    static int32_t apiEmitHostEvent(void* ctx, const char* eventName, const char* payloadJson) {
+        return apiEmitLuaEvent(ctx, eventName, payloadJson);
+    }
+    static int32_t apiInvokeHostJson(void* ctx, const char* method, const char* argsJson, char* outBuf, size_t outCap) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        if (!self || !method || !outBuf || outCap == 0) return -1;
+        std::string args = "[\""; args += jsonEscapeSimple(method); args += "\",";
+        args += (argsJson && argsJson[0] != '\0') ? argsJson : "null"; args += "]";
+        std::string resp = self->callKotlinHost("native.invoke", args);
+        std::strncpy(outBuf, resp.c_str(), outCap - 1);
+        outBuf[outCap - 1] = '\0';
+        return static_cast<int32_t>(resp.size());
+    }
+    static int32_t apiKvGet(void* ctx, const char* key, char* outBuf, size_t outCap) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        if (!self || !key || !outBuf || outCap == 0) return -1;
+        std::string args = "[\""; args += jsonEscapeSimple(key); args += "\"]";
+        std::string resp = self->callKotlinHost("native.kvGet", args);
+        std::strncpy(outBuf, resp.c_str(), outCap - 1);
+        outBuf[outCap - 1] = '\0';
+        return static_cast<int32_t>(resp.size());
+    }
+    static int32_t apiKvSet(void* ctx, const char* key, const char* value) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        if (!self || !key) return -1;
+        std::string args = "[\""; args += jsonEscapeSimple(key); args += "\",";
+        args += (value && value[0] != '\0') ? value : "null"; args += "]";
+        self->callKotlinHost("native.kvSet", args);
+        return 0;
+    }
+    static void* apiGetJvm(void* ctx) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        return self ? static_cast<void*>(self->jvm) : nullptr;
+    }
+    static uint32_t apiGetRuntimeFlags(void* ctx) {
+        auto* self = static_cast<NativeModuleSession*>(ctx);
+        uint32_t flags = GGNEXT_RT_IS_APP_PROCESS | GGNEXT_RT_IS_64BIT;
+        if (self && self->jvm) flags |= GGNEXT_RT_HAS_JVM;
+        return flags;
+    }
+
+    void initHostApi() {
+        hostApi.abi_version = GGNEXT_HOST_API_VERSION;
+        hostApi.struct_size = static_cast<uint32_t>(sizeof(GGNextHostApi));
+        hostApi.user_data = this;
+        hostApi.get_target_pid = &apiGetTargetPid;
+        hostApi.is_target_64bit = &apiIsTarget64Bit;
+        hostApi.read_memory = &apiReadMemory;
+        hostApi.write_memory = &apiWriteMemory;
+        hostApi.log_message = &apiLogMessage;
+        hostApi.emit_lua_event = &apiEmitLuaEvent;
+        hostApi.invoke_host_json = &apiInvokeHostJson;
+        hostApi.emit_host_event = &apiEmitHostEvent;
+        hostApi.kv_get = &apiKvGet;
+        hostApi.kv_set = &apiKvSet;
+        hostApi.get_jvm = &apiGetJvm;
+        hostApi.get_runtime_flags = &apiGetRuntimeFlags;
+    }
+};
+
+JNIEXPORT jstring JNICALL
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeModuleLoad(
+    JNIEnv* env, jclass /*clazz*/, jlong engineHandle, jobject callbackObj, jstring soPathJstr) {
+    auto fail = [&](const std::string& msg) {
+        std::string out = "{\"ok\":false,\"error\":\"" + jsonEscapeSimple(msg) + "\"}";
+        return env->NewStringUTF(out.c_str());
+    };
+    if (!callbackObj || !soPathJstr) return fail("Invalid arguments");
+    std::string soPath = jstringToStd(env, soPathJstr);
+
+    auto* session = new NativeModuleSession();
+    session->engineSession = reinterpret_cast<NativeEngineSession*>(engineHandle);
+    env->GetJavaVM(&session->jvm);
+    session->callbackObj = env->NewGlobalRef(callbackObj);
+    jclass cbClass = env->GetObjectClass(callbackObj);
+    if (cbClass) {
+        session->onHostCallMid = env->GetMethodID(cbClass, "onHostCall", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;");
+        session->onPrintMid = env->GetMethodID(cbClass, "onPrint", "(Ljava/lang/String;)V");
+        env->DeleteLocalRef(cbClass);
+    }
+    session->initHostApi();
+
+    void* handle = ::dlopen(soPath.c_str(), RTLD_NOW | RTLD_LOCAL);
+    if (!handle) {
+        const char* err = ::dlerror();
+        std::string msg = std::string("dlopen failed: ") + (err ? err : "unknown");
+        env->DeleteGlobalRef(session->callbackObj);
+        delete session;
+        return fail(msg);
+    }
+    session->dlHandle = handle;
+    auto mainFn = reinterpret_cast<GGNextPluginMainFn>(::dlsym(handle, "ggnext_plugin_main"));
+    if (!mainFn) {
+        ::dlclose(handle);
+        env->DeleteGlobalRef(session->callbackObj);
+        delete session;
+        return fail("ggnext_plugin_main not found (not an ABI v4 module)");
+    }
+    int32_t rc = mainFn(&session->hostApi, &session->desc);
+    if (rc != 0) {
+        ::dlclose(handle);
+        env->DeleteGlobalRef(session->callbackObj);
+        delete session;
+        return fail("ggnext_plugin_main returned error " + std::to_string(rc));
+    }
+    session->noDlclose = (session->desc.flags & GGNEXT_PLUGIN_FLAG_NO_DLCLOSE) != 0;
+    if (session->desc.on_start) {
+        int32_t startRc = session->desc.on_start(session->desc.plugin_ctx);
+        if (startRc != 0) {
+            if (session->desc.on_stop) session->desc.on_stop(session->desc.plugin_ctx);
+            if (!session->noDlclose) ::dlclose(handle);
+            env->DeleteGlobalRef(session->callbackObj);
+            delete session;
+            return fail("native module on_start failed: " + std::to_string(startRc));
+        }
+    }
+    std::string out = "{\"ok\":true,\"handle\":" + std::to_string(reinterpret_cast<jlong>(session)) + "}";
+    return env->NewStringUTF(out.c_str());
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeModuleInvoke(
+    JNIEnv* env, jclass /*clazz*/, jlong moduleHandle, jstring methodJstr, jstring argsJstr) {
+    auto* session = reinterpret_cast<NativeModuleSession*>(moduleHandle);
+    if (!session || !session->desc.on_invoke_json) {
+        return env->NewStringUTF("{\"ok\":false,\"error\":\"native module has no on_invoke_json\"}");
+    }
+    std::string method = jstringToStd(env, methodJstr);
+    std::string args = jstringToStd(env, argsJstr);
+    static thread_local std::vector<char> outBuf;
+    outBuf.assign(65536, '\0');
+    int32_t n = session->desc.on_invoke_json(session->desc.plugin_ctx, method.c_str(), args.c_str(), outBuf.data(), outBuf.size());
+    if (n < 0) {
+        std::string out = "{\"ok\":false,\"error\":\"native module error code " + std::to_string(n) + "\"}";
+        return env->NewStringUTF(out.c_str());
+    }
+    std::string result(outBuf.data(), static_cast<size_t>(n) < outBuf.size() ? static_cast<size_t>(n) : std::strlen(outBuf.data()));
+    std::string out = "{\"ok\":true,\"raw\":true,\"value\":" + (result.empty() ? std::string("null") : result) + "}";
+    return env->NewStringUTF(out.c_str());
+}
+
+JNIEXPORT void JNICALL
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeModuleUnload(
+    JNIEnv* env, jclass /*clazz*/, jlong moduleHandle) {
+    auto* session = reinterpret_cast<NativeModuleSession*>(moduleHandle);
+    if (!session) return;
+    if (session->desc.on_stop) session->desc.on_stop(session->desc.plugin_ctx);
+    if (session->dlHandle && !session->noDlclose) ::dlclose(session->dlHandle);
+    if (session->callbackObj) env->DeleteGlobalRef(session->callbackObj);
+    delete session;
+}
+
 JNIEXPORT jlong JNICALL
 Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaCreate(
     JNIEnv* env,
@@ -1989,6 +2225,7 @@ Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaCreate(
     ctx->lua = std::make_unique<mem_engine::LuaEngine>();
     ctx->lua->setRuntimeProps(props);
     ctx->lua->setPluginHostApi(&ctx->hostApi);
+    ctx->lua->setJavaVm(ctx->jvm);
     ctx->lua->setHostCallback([ctx](const std::string& m, const std::string& a) {
         return ctx->callKotlinHost(m, a);
     });
@@ -2062,6 +2299,20 @@ Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaRunString(
     auto res = ctx->lua->runString(src, name);
     std::string json = formatLuaRunResultJson(res);
     return env->NewStringUTF(json.c_str());
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_ggnext_plugins_engine_NativeMemBridge_nativeLuaLoadAppModule(
+    JNIEnv* env, jclass /*clazz*/, jlong luaHandle, jstring modName, jstring soPath) {
+    auto* ctx = reinterpret_cast<NativeLuaSession*>(luaHandle);
+    if (!ctx || !ctx->lua) return env->NewStringUTF("Invalid Lua handle");
+    const char* m = modName ? env->GetStringUTFChars(modName, nullptr) : nullptr;
+    const char* p = soPath ? env->GetStringUTFChars(soPath, nullptr) : nullptr;
+    std::string mName = m ? m : "", sPath = p ? p : "";
+    if (m) env->ReleaseStringUTFChars(modName, m);
+    if (p) env->ReleaseStringUTFChars(soPath, p);
+    std::string err = ctx->lua->loadAppNativeModule(mName, sPath);
+    return env->NewStringUTF(err.c_str());
 }
 
 static std::string jstringToStd(JNIEnv* env, jstring s) {

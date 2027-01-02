@@ -416,6 +416,7 @@ object NativeMemBridge {
     @JvmStatic external fun nativeLuaDestroy(luaHandle: Long)
     @JvmStatic external fun nativeLuaRunFile(luaHandle: Long, scriptPath: String): String
     @JvmStatic external fun nativeLuaRunString(luaHandle: Long, source: String, chunkName: String): String
+    @JvmStatic external fun nativeLuaLoadAppModule(luaHandle: Long, modName: String, soPath: String): String
     @JvmStatic external fun nativeLuaOpenPersistent(luaHandle: Long, scriptPath: String, prelude: String): String
     @JvmStatic external fun nativeLuaPluginDispatch(luaHandle: Long, kind: String, name: String, payloadJson: String): ByteArray
     @JvmStatic external fun nativeLuaCancel(luaHandle: Long)

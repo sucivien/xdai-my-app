@@ -38,6 +38,7 @@ typedef struct GGNextMemoryRegionC {
     char     code[8];     /* Short tag: Ch, Jh, Ca, Cd, Cb, A, Xa, Xs, ... */
     char     path[256];   /* Backing file path or [anon] */
 } GGNextMemoryRegionC;
+#define GGNEXT_MEMORY_REGION_C_DEFINED 1
 
 typedef struct GGNextHostApiV1 {
     uint32_t abi_version;

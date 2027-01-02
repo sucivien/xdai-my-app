@@ -1,4 +1,5 @@
 #include "mem_engine/lua_engine.hpp"
+#include <dlfcn.h>
 
 #include "lua.hpp"
 
@@ -1332,6 +1333,29 @@ int plugin_listLoaded(lua_State* L) {
     return 1;
 }
 
+int plugin_callNativeV4(lua_State* L) {
+    auto* engine = getEngine(L);
+    const char* method = luaL_checkstring(L, 1);
+    std::string argsJson = "null";
+    if (lua_gettop(L) >= 2 && !lua_isnoneornil(L, 2)) {
+        argsJson.clear();
+        luaValueToJson(L, 2, argsJson, 0);
+    }
+    std::string out, err;
+    if (!engine || !engine->callAppNativeModule("", method, argsJson, &out, &err)) {
+        lua_pushnil(L);
+        lua_pushstring(L, err.empty() ? "native call failed" : err.c_str());
+        return 2;
+    }
+    JsonParser parser(out.data(), out.size());
+    if (!parser.parseToLua(L)) {
+        lua_pushnil(L);
+        lua_pushstring(L, "native module returned invalid JSON");
+        return 2;
+    }
+    return 1;
+}
+
 int plugin_hostCall(lua_State* L) {
     const char* method = luaL_checkstring(L, 1);
     std::string argsJson = encodeArgsToJsonArray(L, 2);
@@ -1728,6 +1752,110 @@ void LuaEngine::setRuntimeProps(const LuaRuntimeProps& props) {
 
 void LuaEngine::setPluginHostApi(const GGNextHostApiV1* api) {
     pluginHostApi_ = api;
+}
+
+namespace {
+LuaEngine* engineFromCtx(void* ctx) { return reinterpret_cast<LuaEngine*>(ctx); }
+
+void v4_log_message(void* ctx, int32_t /*level*/, const char* tag, const char* msg) {
+    auto* e = engineFromCtx(ctx);
+    if (!e) return;
+    e->emitPrint(std::string("[") + (tag ? tag : "native") + "] " + (msg ? msg : ""));
+}
+
+int32_t v4_emit(void* ctx, const char* channel, const char* payload_json) {
+    auto* e = engineFromCtx(ctx);
+    if (!e || !channel) return -22;
+    // May be called from a native module's own background thread: dispatchPlugin() takes the lock.
+    std::string err = e->dispatchPlugin("event", channel, payload_json ? payload_json : "null");
+    if (!err.empty()) {
+        e->emitPrint(std::string("[native-event-error] ") + channel + ": " + err);
+    }
+    return 0;
+}
+
+void* v4_get_jvm(void* ctx) {
+    auto* e = engineFromCtx(ctx);
+    return e ? reinterpret_cast<void*>(e->javaVm()) : nullptr;
+}
+} // namespace
+
+std::string LuaEngine::loadAppNativeModule(const std::string& moduleName, const std::string& soPath) {
+    std::lock_guard<std::mutex> lk(nativeModMtx_);
+    for (auto& kv : nativeModulesV4_) {
+        if (kv.first == moduleName) return ""; // already loaded
+    }
+    void* handle = ::dlopen(soPath.c_str(), RTLD_NOW);
+    if (!handle) {
+        const char* e = ::dlerror();
+        return std::string("dlopen failed: ") + (e ? e : "unknown");
+    }
+    auto entry = reinterpret_cast<GGNextPluginMainFn>(::dlsym(handle, "ggnext_plugin_main"));
+    if (!entry) {
+        ::dlclose(handle);
+        return "missing ggnext_plugin_main (only ABI v4 App-side modules are supported)";
+    }
+    auto mod = std::make_unique<AppNativeModuleV4>();
+    mod->dlHandle = handle;
+    mod->hostApi.abi_version = GGNEXT_PLUGIN_HOST_ABI_VERSION;
+    mod->hostApi.struct_size = sizeof(GGNextHostApi);
+    mod->hostApi.user_data = this;
+    mod->hostApi.log_message = v4_log_message;
+    mod->hostApi.emit_lua_event = v4_emit;
+    mod->hostApi.emit_host_event = v4_emit;
+    mod->hostApi.get_jvm = v4_get_jvm;
+    // read/write/UI/driver/overlay/service-bus bridges are not implemented by this host yet;
+    // left null so a well-behaved plugin (null-checking before use) degrades instead of crashing.
+    int32_t rc = entry(&mod->hostApi, &mod->desc);
+    if (rc != 0) {
+        ::dlclose(handle);
+        return "ggnext_plugin_main returned " + std::to_string(rc);
+    }
+    if (mod->desc.abi_version != GGNEXT_PLUGIN_HOST_ABI_VERSION || mod->desc.struct_size < sizeof(GGNextPluginDescriptor)) {
+        ::dlclose(handle);
+        return "incompatible plugin descriptor (abi_version/struct_size mismatch)";
+    }
+    if (mod->desc.on_start) {
+        rc = mod->desc.on_start(mod->desc.plugin_ctx);
+        if (rc != 0) {
+            if (mod->desc.on_stop) mod->desc.on_stop(mod->desc.plugin_ctx);
+            if (!(mod->desc.flags & GGNEXT_PLUGIN_FLAG_NO_DLCLOSE)) ::dlclose(handle);
+            return "module on_start() returned " + std::to_string(rc);
+        }
+    }
+    nativeModulesV4_.emplace_back(moduleName, std::move(mod));
+    return "";
+}
+
+bool LuaEngine::callAppNativeModule(const std::string& /*moduleName*/, const std::string& method,
+                                    const std::string& argsJson, std::string* outJson, std::string* outError) {
+    // `plugin.callNative` carries no module name in the real SDK scripts (see ai_chat_plugin/main.lua),
+    // so each loaded ABI v4 module is tried in load order; -ENOSYS (-38) means "try the next one".
+    std::vector<AppNativeModuleV4*> mods;
+    {
+        std::lock_guard<std::mutex> lk(nativeModMtx_);
+        for (auto& kv : nativeModulesV4_) mods.push_back(kv.second.get());
+    }
+    if (mods.empty()) {
+        if (outError) *outError = "no ABI v4 native module is loaded for this plugin";
+        return false;
+    }
+    std::string lastErr;
+    for (auto* mod : mods) {
+        if (!mod->desc.on_invoke_json) {
+            lastErr = "module does not implement on_invoke_json";
+            continue;
+        }
+        std::string buf(65536, '\0');
+        int32_t n = mod->desc.on_invoke_json(mod->desc.plugin_ctx, method.c_str(), argsJson.c_str(), &buf[0], buf.size());
+        if (n == -38) { lastErr = "method not implemented (-ENOSYS)"; continue; }
+        if (n < 0) { lastErr = "native call failed (" + std::to_string(n) + ")"; continue; }
+        buf.resize(static_cast<size_t>(n));
+        if (outJson) *outJson = buf;
+        return true;
+    }
+    if (outError) *outError = lastErr.empty() ? "native call failed" : lastErr;
+    return false;
 }
 
 void LuaEngine::requestCancel() {
@@ -2141,6 +2269,8 @@ void LuaEngine::registerPluginModule(lua_State* L) {
     lua_setfield(L, -2, "listLoaded");
     lua_pushcfunction(L, plugin_hostCall);
     lua_setfield(L, -2, "_call");
+    lua_pushcfunction(L, plugin_callNativeV4);
+    lua_setfield(L, -2, "_callNative");
     lua_setglobal(L, "plugin");
 
     lua_getglobal(L, "package");
@@ -2356,6 +2486,7 @@ LuaRunResult LuaEngine::openPersistent(const std::string& scriptPath, const std:
 
 std::string LuaEngine::dispatchPlugin(const std::string& kind, const std::string& name,
                                       const std::string& payloadJson) {
+    std::lock_guard<std::mutex> lk(callMtx_);
     if (!L_) return "Lua VM is not active";
     cancelFlag_.store(false, std::memory_order_release);
     lua_getglobal(L_, "__ggp_dispatch");

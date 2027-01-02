@@ -1,9 +1,12 @@
 #pragma once
 
 #include "mem_engine/plugin_host_api.h"
+#include "mem_engine/ggnext_plugin_sdk.h"
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <jni.h>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -78,6 +81,18 @@ public:
     void setPrintCallback(PrintFn cb);
     void setRuntimeProps(const LuaRuntimeProps& props);
     void setPluginHostApi(const GGNextHostApiV1* api);
+    void setJavaVm(JavaVM* vm) { jvm_ = vm; }
+    JavaVM* javaVm() const { return jvm_; }
+
+    /**
+     * Load an ABI v4 App-side native module (`ggnext_plugin_main`) and call its on_start.
+     * Returns "" on success or an error string. Safe to call before the Lua bootstrap runs.
+     */
+    std::string loadAppNativeModule(const std::string& moduleName, const std::string& soPath);
+    /** Invoke `on_invoke_json` of a previously loaded ABI v4 module. Returns false if not found. */
+    bool callAppNativeModule(const std::string& moduleName, const std::string& method,
+                              const std::string& argsJson, std::string* outJson, std::string* outError);
+
 
     /** Request immediate cancellation from any thread (checked in lua_sethook + sleep). */
     void requestCancel();
@@ -139,6 +154,16 @@ private:
     HostCallFn             hostCb_;
     PrintFn                printCb_;
     const GGNextHostApiV1* pluginHostApi_ = nullptr;
+    JavaVM* jvm_ = nullptr;
+    std::mutex callMtx_; // serializes any lua_State re-entry from native-module background threads
+
+    struct AppNativeModuleV4 {
+        void* dlHandle = nullptr;
+        GGNextHostApi hostApi{};
+        GGNextPluginDescriptor desc{};
+    };
+    std::mutex nativeModMtx_;
+    std::vector<std::pair<std::string, std::unique_ptr<AppNativeModuleV4>>> nativeModulesV4_;
 
     mutable std::mutex                      pluginMtx_;
     std::vector<std::pair<std::string, void*>> dlHandles_;
